@@ -26,7 +26,8 @@ const LEAGUE = {
 
 // Fields. Fill in the address so "Directions" works.
 const FIELDS = {
-  beisbol: { name: 'Beisbol Field', address: '', mapsUrl: '' }
+  beisbol: { name: 'Beisbol Field', address: '', mapsUrl: '' },
+  hoyo:    { name: 'El Hoyo', address: '', mapsUrl: '' }
 };
 
 // ─── SCHEDULE (Rays games) ───────────────────────────────────────────────────
@@ -39,7 +40,11 @@ const GAMES = [
   { id: '2026-11-22-g1', date: '2026-11-22', num: 1, time: '9:00 AM', field: 'beisbol',
     opponent: 'Cleveland', home: true,  score: { us: 3, them: 1 }, notes: 'Opening day doubleheader' },
   { id: '2026-11-22-g2', date: '2026-11-22', num: 2, time: '10:30 AM', field: 'beisbol',
-    opponent: 'Cleveland', home: null,  score: { us: 12, them: 13 }, notes: 'Battled back. Rays outscored Cleveland 15–14 over the doubleheader.' }
+    opponent: 'Cleveland', home: null,  score: { us: 12, them: 13 }, notes: 'Battled back. Rays outscored Cleveland 15–14 over the doubleheader.' },
+  { id: '2026-11-29-g1', date: '2026-11-29', num: 1, time: '9:00 AM', field: 'hoyo',
+    opponent: 'Dodgers', home: null, score: null, notes: 'Doubleheader' },
+  { id: '2026-11-29-g2', date: '2026-11-29', num: 2, time: 'TBD', field: 'hoyo',
+    opponent: 'Dodgers', home: null, score: null, notes: 'Doubleheader' }
 ];
 
 // ─── OTHER LEAGUE RESULTS (games the Rays weren't in) ────────────────────────

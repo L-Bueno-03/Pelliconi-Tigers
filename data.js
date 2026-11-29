@@ -42,7 +42,8 @@ const GAMES = [
   { id: '2026-11-22-g2', date: '2026-11-22', num: 2, time: '10:30 AM', field: 'beisbol',
     opponent: 'Cleveland', home: null,  score: { us: 12, them: 13 }, notes: 'Battled back. Rays outscored Cleveland 15–14 over the doubleheader.' },
   { id: '2026-11-29-g1', date: '2026-11-29', num: 1, time: '9:00 AM', field: 'hoyo',
-    opponent: 'Dodgers', home: true, score: null, notes: 'Doubleheader' },
+    opponent: 'Dodgers', home: true, score: { us: 5, them: 0 },
+    notes: 'Ramesh (Chait) threw a complete-game no-hitter.' },
   { id: '2026-11-29-g2', date: '2026-11-29', num: 2, time: 'TBD', field: 'hoyo',
     opponent: 'Dodgers', home: false, score: { us: 23, them: 7 },
     line: { us: [0, 9, 9, 5], them: [0, 3, 4] },
@@ -195,7 +196,7 @@ const BOX = {
   },
   '2026-11-29-g2': {
     // Away, mercy-rule win after 4. Lineup order as given. Subs listed right after the player they replaced.
-    // E# = reached on an error (counts as an AB, no hit). Pitching not sent yet.
+    // E# = reached on an error (counts as an AB, no hit).
     batting: {
       'marvin-ramos':    { pos: 'OF', ab: 2, r: 2, h: 1, bb: 1, rbi: 3 },   // E6 (2 RBI), BB, 1B (RBI)
       'mychal-lett':     { pos: 'LF', ab: 2, r: 1, h: 1, rbi: 3 },          // F8, E10 (2 RBI), 1B (RBI)
@@ -213,7 +214,34 @@ const BOX = {
       'luis-martinez':   { ab: 2, r: 2, h: 2, rbi: 1 },                     //   sub for Juan: 1B, 1B (RBI)
       'rey-alvarado':    { ab: 3, r: 2, h: 2, rbi: 2 },                     // 1B, E6, 1B (2 RBI)
     },
-    pitching: {}
+    pitching: {
+      // ER = R (errors not tracked yet). H / BB / SO not tracked. No decision assigned.
+      'angel-vazquez':   { ip: '1.2', r: 3, er: 3 },   // the 3 runs came in the 2nd
+      'manny-velazquez': { ip: '1.1', r: 4, er: 4 },   // the 4 runs came in the 3rd
+    }
+  },
+  '2026-11-29-g1': {
+    // Home. Lineup order as given. Subs listed right after the player they replaced.
+    batting: {
+      'marvin-ramos':    { r: 1, ab: 2, bb: 1 },                  // BB, F6, FC4
+      'mychal-lett':     { ab: 1, bb: 1 },                        // BB, F9
+      'randy-rodriguez': { ab: 2, h: 1 },                         // 1B, FC1
+      'manny-velazquez': { bb: 1, sf: 1, rbi: 1 },                // SF8 (RBI), BB
+      'manuel-contreras':{ ab: 2 },                               // 4-3, F6
+      'negee-harris':    {},                                      //   sub for Contreras: no plate appearance
+      'enderson-jean':   { ab: 2, r: 1, h: 1 },                   // 1B, FC5
+      'omar-lugo':       { ab: 2, r: 1, h: 1 },                   // 1B, F6
+      'luis-bueno':      { ab: 1, r: 1, bb: 1 },                  // BB, 5-3
+      'luis-martinez':   { r: 1, bb: 1, rbi: 1 },                 // BB (RBI)
+      'jean-cruz':       { ab: 1 },                               //   sub for Luis M: 6-3
+      'derlyn-reyes':    { ab: 2, h: 1, rbi: 1 },                 // 1B (RBI), 4-3
+      'juan-gomez':      { ab: 2, h: 2, rbi: 2 },                 // 1B, 1B (2 RBI)
+      'rey-alvarado':    { ab: 2 },                               // F5, F8
+    },
+    pitching: {
+      // Complete-game no-hitter. BB / SO not tracked.
+      'chait-samuel':    { ip: '6.0', h: 0, r: 0, er: 0, dec: 'W' },
+    }
   },
   // '2026-11-22-g1': {
   //   batting: {

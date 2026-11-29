@@ -43,6 +43,7 @@ const GAMES = [
     opponent: 'Cleveland', home: null,  score: { us: 12, them: 13 }, notes: 'Battled back. Rays outscored Cleveland 15–14 over the doubleheader.' },
   { id: '2026-11-29-g1', date: '2026-11-29', num: 1, time: '9:00 AM', field: 'hoyo',
     opponent: 'Dodgers', home: true, score: { us: 5, them: 0 },
+    line: { us: [1, 4, 0, 0, 0, 'X'], them: [0, 0, 0, 0, 0, 0] },
     notes: 'Ramesh (Chait) threw a complete-game no-hitter.' },
   { id: '2026-11-29-g2', date: '2026-11-29', num: 2, time: 'TBD', field: 'hoyo',
     opponent: 'Dodgers', home: false, score: { us: 23, them: 7 },

@@ -121,8 +121,8 @@ function seasonPitching() {
   return Object.entries(out).map(([pid, t]) => ({ pid, ...pitCalc(t) }));
 }
 
-// Qualifiers: 2 AB per team game for AVG/OBP/SLG, 1 IP per team game for ERA
-const qualBat = r => r.pa >= 2 * Math.max(1, teamRecord().gp);
+// Qualifiers: 1 PA per team game for AVG/OBP/SLG (players rotate in and out, so most play half a game), 1 IP per team game for ERA
+const qualBat = r => r.pa >= 1 * Math.max(1, teamRecord().gp);
 const qualPit = r => r.outs >= 3 * Math.max(1, teamRecord().gp);
 
 function playerName(pid) {
@@ -463,13 +463,13 @@ function renderStats() {
         ${th('bat', 'g', 'G', 'Games')}${th('bat', 'pa', 'PA', 'Plate appearances')}${th('bat', 'ab', 'AB', 'At bats')}
         ${th('bat', 'r', 'R', 'Runs')}${th('bat', 'h', 'H', 'Hits')}${th('bat', '2b', '2B', 'Doubles')}${th('bat', '3b', '3B', 'Triples')}
         ${th('bat', 'hr', 'HR', 'Home runs')}${th('bat', 'rbi', 'RBI', 'Runs batted in')}${th('bat', 'bb', 'BB', 'Walks')}
-        ${th('bat', 'so', 'SO', 'Strikeouts', true)}${th('bat', 'sb', 'SB', 'Stolen bases')}
+        ${th('bat', 'so', 'SO', 'Strikeouts', true)}
         ${th('bat', 'avg', 'AVG', 'Batting average')}${th('bat', 'obp', 'OBP', 'On-base %')}${th('bat', 'slg', 'SLG', 'Slugging %')}${th('bat', 'ops', 'OPS', 'OBP + SLG')}
       </tr></thead>
       <tbody>${sortRows(bat, SORT.bat).map(r => `
         <tr><td class="l name">${playerLink(r.pid)}</td>
           <td>${r.g}</td><td>${r.pa}</td><td>${r.ab}</td><td>${r.r}</td><td>${r.h}</td><td>${r['2b']}</td><td>${r['3b']}</td>
-          <td>${r.hr}</td><td>${r.rbi}</td><td>${r.bb}</td><td>${r.so}</td><td>${r.sb}</td>
+          <td>${r.hr}</td><td>${r.rbi}</td><td>${r.bb}</td><td>${r.so}</td>
           <td class="hi">${rate(r.avg)}</td><td>${rate(r.obp)}</td><td>${rate(r.slg)}</td><td>${rate(r.ops)}</td></tr>`).join('')}
       </tbody>
     </table></div>`;
@@ -500,7 +500,7 @@ function renderStats() {
       <label class="check"><input type="checkbox" data-qual ${qualOnly ? 'checked' : ''}> Qualified only</label>
     </div>
     ${statsTab === 'batting' ? batTbl : pitTbl}
-    <p class="muted small">Tap a column to sort. Qualified = ${statsTab === 'batting' ? '2 plate appearances' : '1 inning pitched'} per team game.
+    <p class="muted small">Tap a column to sort. Qualified = ${statsTab === 'batting' ? '1 plate appearance' : '1 inning pitched'} per team game.
       ${statsTab === 'pitching' ? `ERA = earned runs per ${LEAGUE.inningsPerGame} innings. Errors aren't tracked yet, so every run counts as earned. — = not tracked yet.` : ''}</p>`;
 }
 
@@ -545,12 +545,12 @@ function renderGame(id) {
     const T = batCalc(tot);
     batHtml = `
       <div class="table-wrap"><table class="tbl">
-        <thead><tr><th class="l">Batter</th><th class="l">Pos</th><th>AB</th><th>R</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>SO</th><th>SB</th></tr></thead>
+        <thead><tr><th class="l">Batter</th><th class="l">Pos</th><th>AB</th><th>R</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>SO</th></tr></thead>
         <tbody>${batEntries.map(([pid, s]) => {
           const v = k => +(s[k] || 0);
-          return `<tr><td class="l name">${playerLink(pid)}</td><td class="l muted">${esc(s.pos || '')}</td><td>${v('ab')}</td><td>${v('r')}</td><td>${v('h')}</td><td>${v('2b')}</td><td>${v('3b')}</td><td>${v('hr')}</td><td>${v('rbi')}</td><td>${v('bb')}</td><td>${v('so')}</td><td>${v('sb')}</td></tr>`;
+          return `<tr><td class="l name">${playerLink(pid)}</td><td class="l muted">${esc(s.pos || '')}</td><td>${v('ab')}</td><td>${v('r')}</td><td>${v('h')}</td><td>${v('2b')}</td><td>${v('3b')}</td><td>${v('hr')}</td><td>${v('rbi')}</td><td>${v('bb')}</td><td>${v('so')}</td></tr>`;
         }).join('')}</tbody>
-        <tfoot><tr><td class="l">Team</td><td></td><td>${T.ab}</td><td>${T.r}</td><td>${T.h}</td><td>${T['2b']}</td><td>${T['3b']}</td><td>${T.hr}</td><td>${T.rbi}</td><td>${T.bb}</td><td>${T.so}</td><td>${T.sb}</td></tr></tfoot>
+        <tfoot><tr><td class="l">Team</td><td></td><td>${T.ab}</td><td>${T.r}</td><td>${T.h}</td><td>${T['2b']}</td><td>${T['3b']}</td><td>${T.hr}</td><td>${T.rbi}</td><td>${T.bb}</td><td>${T.so}</td></tr></tfoot>
       </table></div>`;
   }
 

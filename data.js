@@ -209,7 +209,7 @@ const BOX = {
       'manuel-contreras':{ ab: 2, r: 1, h: 1, rbi: 1 },                     //   sub for Enderson: 1B (RBI), E3
       'omar-lugo':       { ab: 3, r: 2, h: 1 },                             // F7, FC6, 1B
       'luis-bueno':      { ab: 2, r: 2, h: 2, rbi: 3 },                     // 1B, 1B (3 RBI)
-      'jean-cruz':       { ab: 2, r: 3, h: 2, bb: 1, rbi: 1 },              // 1B (RBI), BB, 1B
+      'jean-cruz':       { ab: 2, r: 3, h: 2, hr: 1, bb: 1, rbi: 4 },       // 1B (RBI), BB, inside-the-park HR (3 RBI)
       'derlyn-reyes':    { ab: 3, r: 2, h: 3, rbi: 1 },                     // 1B, 1B, 1B (RBI)
       'juan-gomez':      { ab: 1, r: 1 },                                   // FC4
       'luis-martinez':   { ab: 2, r: 2, h: 2, rbi: 1 },                     //   sub for Juan: 1B, 1B (RBI)

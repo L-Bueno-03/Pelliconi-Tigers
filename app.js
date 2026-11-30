@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  ORLANDO RAYS — APP  (no need to edit; data lives in data.js)
+//  TEAM SITE — APP  (no need to edit; data lives in data.js)
 // ─────────────────────────────────────────────────────────────────────────────
 
 const $ = s => document.querySelector(s);
@@ -108,14 +108,27 @@ const rate = x => x == null ? '—' : (x < 1 ? x.toFixed(3).slice(1) : x.toFixed
 const dec2 = x => x == null ? '—' : x.toFixed(2);
 
 // Season totals per player
+// SEASON_TOTALS (optional in data.js): season lines with no game-by-game box score
+const TOTALS = typeof SEASON_TOTALS !== 'undefined' ? SEASON_TOTALS : { batting: {}, pitching: {} };
+function seedBat(s) { const t = blankBat(); t.g = +(s.g || 0); BAT_KEYS.forEach(k => t[k] = +(s[k] || 0)); return t; }
+function seedPit(s) {
+  const t = blankPit(); t.g = +(s.g || 0); t.outs = ipToOuts(s.ip);
+  PIT_KEYS.forEach(k => { if (s[k] == null) t.miss[k] = t.g; else t[k] = +s[k]; });
+  if (s.er != null) t.erOuts = t.outs;
+  if (s.h != null && s.bb != null) t.whipOuts = t.outs;
+  t.w = +(s.w || 0); t.l = +(s.l || 0); t.s = +(s.s || 0);
+  return t;
+}
 function seasonBatting() {
   const out = {};
+  Object.entries(TOTALS.batting || {}).forEach(([pid, s]) => out[pid] = seedBat(s));
   played().forEach(g => Object.entries(BOX[g.id]?.batting || {}).forEach(([pid, s]) =>
     addBat(out[pid] ||= blankBat(), s)));
   return Object.entries(out).map(([pid, t]) => ({ pid, ...batCalc(t) }));
 }
 function seasonPitching() {
   const out = {};
+  Object.entries(TOTALS.pitching || {}).forEach(([pid, s]) => out[pid] = seedPit(s));
   played().forEach(g => Object.entries(BOX[g.id]?.pitching || {}).forEach(([pid, s]) =>
     addPit(out[pid] ||= blankPit(), s)));
   return Object.entries(out).map(([pid, t]) => ({ pid, ...pitCalc(t) }));
@@ -127,7 +140,7 @@ const qualPit = r => r.outs >= 3 * Math.max(1, teamRecord().gp);
 
 function playerName(pid) {
   const p = getPlayer(pid);
-  return p ? p.name : pid;
+  return p ? p.name : (TOTALS.batting?.[pid]?.name || TOTALS.pitching?.[pid]?.name || pid);
 }
 function playerLink(pid) {
   return `<a href="#player/${encodeURIComponent(pid)}">${esc(playerName(pid))}</a>`;
@@ -193,11 +206,13 @@ const ROUTES = {
 
 // Playoff eligibility (league rules 4 & 10): games appeared in / games pitched
 function appearances(pid) {
-  const gs = played().filter(g => BOX[g.id]?.batting?.[pid] || BOX[g.id]?.pitching?.[pid]).length;
-  const gp = played().filter(g => BOX[g.id]?.pitching?.[pid]).length;
+  const gs = played().filter(g => BOX[g.id]?.batting?.[pid] || BOX[g.id]?.pitching?.[pid]).length
+    + Math.max(+(TOTALS.batting?.[pid]?.g || 0), +(TOTALS.pitching?.[pid]?.g || 0));
+  const gp = played().filter(g => BOX[g.id]?.pitching?.[pid]).length + +(TOTALS.pitching?.[pid]?.g || 0);
   return { gs, gp };
 }
 function eligHtml(pid, big = false) {
+  if (!LEAGUE.playoffMinGames) return '';
   const { gs, gp } = appearances(pid);
   const need = LEAGUE.playoffMinGames, needP = LEAGUE.playoffMinGamesPitcher;
   const ok = gs >= need || (gp > 0 && gp >= needP);
@@ -211,7 +226,7 @@ function eligHtml(pid, big = false) {
 
 function route() {
   const [name, ...rest] = location.hash.replace(/^#\/?/, '').split('/');
-  const r = ROUTES[name] || ROUTES.home;
+  const r = (name === 'rules' && !RULES.length) ? ROUTES.home : (ROUTES[name] || ROUTES.home);
   const arg = decodeURIComponent(rest.join('/'));
   $('#app').innerHTML = r.fn(arg);
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.dataset.nav === r.nav));
@@ -230,6 +245,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#brand-name').textContent = TEAM.name;
   $('#brand-sub').textContent = `${LEAGUE.name} · ${TEAM.season}`;
   $('#footer').textContent = `${TEAM.name} · ${LEAGUE.name} · ${TEAM.city}`;
+  if (!RULES.length) document.querySelector('nav a[data-nav="rules"]')?.remove();
+  if (TEAM.logo) $('.brand-mark').innerHTML = `<img src="${esc(TEAM.logo)}" alt="">`;
   route();
 });
 
@@ -345,11 +362,11 @@ function gameRowHtml(g) {
   let right;
   if (g.score) {
     const o = outcome(g.score);
-    right = `<div class="result result-${o.toLowerCase()}"><span class="result-o">${o}</span> ${g.score.us}–${g.score.them}</div>`;
+    right = `<div class="result result-${o.toLowerCase()}"><span class="result-o">${o}</span> ${g.score.us}–${g.score.them}${g.forfeit ? '<div class="muted small">forfeit</div>' : ''}</div>`;
   } else {
     right = `<button class="btn btn-sm btn-icon" data-ics="${g.id}" title="Save to calendar" aria-label="Save to calendar"><i class="fas fa-calendar-plus"></i></button>`;
   }
-  const hasBox = !!BOX[g.id];
+  const hasBox = !!BOX[g.id] || !!g.line;
   return `
     <div class="row">
       <div class="datebox"><div class="datebox-m">${monAbbr(g.date)}</div><div class="datebox-d">${dayNum(g.date)}</div></div>
@@ -389,7 +406,8 @@ function renderSchedule() {
     ${remaining ? `<p class="muted small">${remaining} more regular-season game${remaining === 1 ? '' : 's'} still to be scheduled.</p>` : ''}
     <h2 class="sec-title">Playoffs</h2>
     <div class="card">
-      <p>${LEAGUE.playoffTeams} of ${Math.max(LEAGUE.teams.length, 9)} teams make the playoffs. The bracket shows up here once the regular season ends.</p>
+      <p>${LEAGUE.playoffTeams} of ${LEAGUE.teams.length} teams make the playoffs.${LEAGUE.playoffNote ? ' ' + esc(LEAGUE.playoffNote) : ' The bracket shows up here once the regular season ends.'}</p>
+      ${LEAGUE.sourceUrl ? `<p class="muted small" style="margin-top:.5rem"><a href="${esc(LEAGUE.sourceUrl)}" target="_blank" rel="noopener">Official league schedule →</a></p>` : ''}
     </div>`;
 }
 
@@ -398,11 +416,12 @@ function renderSchedule() {
 function renderStandings() {
   const rows = standings();
   const known = LEAGUE.teams.length;
-  const missingTeams = Math.max(0, 9 - known);
+  const missingTeams = 0;
   const partial = OTHER_RESULTS.length === 0 && played().length > 0;
 
   return `
     <h1 class="page-title">${esc(LEAGUE.name)} Standings</h1>
+    ${LEAGUE.division ? `<p class="lede">${esc(LEAGUE.division)}</p>` : ''}
     <div class="table-wrap">
       <table class="tbl">
         <thead><tr><th class="l">#</th><th class="l">Team</th><th>GP</th><th>W</th><th>L</th><th>T</th><th>PCT</th><th>GB</th><th>RS</th><th>RA</th><th>DIFF</th><th>STRK</th></tr></thead>
@@ -420,9 +439,9 @@ function renderStandings() {
         </tbody>
       </table>
     </div>
-    <p class="muted small">Top ${LEAGUE.playoffTeams} make the playoffs (line under #${LEAGUE.playoffTeams}). Ties count as half a win.</p>
+    <p class="muted small">Top ${LEAGUE.playoffTeams} make the playoffs (line under #${LEAGUE.playoffTeams}). Ties count as half a win. Forfeits count as 7–0, the same as the league.${LEAGUE.sourceUrl ? ` <a href="${esc(LEAGUE.sourceUrl)}" target="_blank" rel="noopener">Official standings →</a>` : ''}</p>
     ${missingTeams ? `<p class="muted small">${missingTeams} of the league's 9 teams haven't been added yet.</p>` : ''}
-    ${partial ? `<p class="muted small">Only Rays games are counted so far. Other teams' results get added as they come in.</p>` : ''}
+    ${partial ? `<p class="muted small">Only ${esc(TEAM.short)} games are counted so far. Other teams' results get added as they come in.</p>` : ''}
     ${rows.some(r => r.gp && !r.scored) ? `<p class="muted small">RS / RA / DIFF show — for teams whose game scores we don't have yet.</p>` : ''}`;
 }
 
@@ -500,6 +519,7 @@ function renderStats() {
       <label class="check"><input type="checkbox" data-qual ${qualOnly ? 'checked' : ''}> Qualified only</label>
     </div>
     ${statsTab === 'batting' ? batTbl : pitTbl}
+    ${TOTALS.through ? `<p class="muted small">Season totals from the team scorebook through ${fmtShort(TOTALS.through)}. G includes the 4 games credited to everyone for forfeits.</p>` : ''}
     <p class="muted small">Tap a column to sort. Qualified = ${statsTab === 'batting' ? '1 plate appearance' : '1 inning pitched'} per team game.
       ${statsTab === 'pitching' ? `ERA = earned runs per ${LEAGUE.inningsPerGame} innings. Errors aren't tracked yet, so every run counts as earned. — = not tracked yet.` : ''}</p>`;
 }
@@ -519,7 +539,7 @@ function renderGame(id) {
       <div class="muted small">${fmtLong(g.date)}${label ? ' · ' + label : ''} · ${esc(g.time)} · ${esc(f.name)}</div>
       <h1 class="page-title">${esc(TEAM.short)} ${vsLabel(g)} ${homeTag(g)}</h1>
       ${g.score ? `<div class="final result-${outcome(g.score).toLowerCase()}">
-          <span class="result-o">${outcome(g.score)}</span> ${g.score.us}–${g.score.them} <span class="muted">Final</span></div>` : ''}
+          <span class="result-o">${outcome(g.score)}</span> ${g.score.us}–${g.score.them} <span class="muted">${g.forfeit ? 'Forfeit' : 'Final'}</span></div>` : ''}
     </div>`;
 
   // Line score
@@ -539,6 +559,7 @@ function renderGame(id) {
   // Batting box
   const batEntries = Object.entries(box.batting || {});
   let batHtml = '<div class="empty">No batting box score for this game.</div>';
+  if (g.forfeit && !batEntries.length) batHtml = '<div class="empty">Forfeit: no game was played. The league scores it 7–0.</div>';
   if (batEntries.length) {
     const tot = blankBat();
     batEntries.forEach(([, s]) => addBat(tot, s));
@@ -594,7 +615,8 @@ function renderRoster() {
           ${eligHtml(p.id)}
         </a>`;
     }).join('')}</div>
-    <p class="muted small">Playoff eligibility: ${LEAGUE.playoffMinGames} games played (pitchers ${LEAGUE.playoffMinGamesPitcher}). See <a href="#rules">league rules</a> 4 &amp; 10.</p>`;
+    ${LEAGUE.playoffMinGames ? `<p class="muted small">Playoff eligibility: ${LEAGUE.playoffMinGames} games played (pitchers ${LEAGUE.playoffMinGamesPitcher}).${RULES.length ? ' See <a href="#rules">league rules</a>.' : ''}</p>` : ''}
+    ${TEAM.rosterImage ? `<img class="roster-img" src="${esc(TEAM.rosterImage)}" alt="${esc(TEAM.name)} roster graphic" loading="lazy">` : ''}`;
 }
 
 // ── RULES ────────────────────────────────────────────────────────────────────
@@ -682,7 +704,8 @@ function renderPlayer(pid) {
         }).join('')}</tbody>
       </table></div>` : ''}
 
-    ${!logs.length ? '<div class="empty">No stats yet.</div>' : ''}`;
+    ${!logs.length && (b || pt) ? `<p class="muted small">Season totals from the team scorebook${TOTALS.through ? ' through ' + fmtShort(TOTALS.through) : ''}: ${b ? `${b.g} G · ${b.ab} AB · ${b.bb} BB` : ''}. Game-by-game logs start once box scores are added.</p>` : ''}
+    ${!logs.length && !b && !pt ? '<div class="empty">No stats yet.</div>' : ''}`;
 }
 
 // ── CALENDAR EXPORT (.ics) ───────────────────────────────────────────────────
@@ -716,9 +739,9 @@ function downloadIcs(id) {
   const fl = field(g);
   const label = gameLabel(g);
   const ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Orlando Rays//Liga Amistosa//EN',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${TEAM.name}//${LEAGUE.name}//EN`,
     'BEGIN:VEVENT',
-    `UID:${g.id}@orlando-rays`,
+    `UID:${g.id}@${TEAM.short.toLowerCase()}`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
     ...when,
     `SUMMARY:${icsEsc(`${TEAM.short} ${g.home === false ? '@' : 'vs'} ${g.opponent || 'TBD'}${label ? ' (' + label + ')' : ''}`)}`,
@@ -728,7 +751,7 @@ function downloadIcs(id) {
   ].join('\r\n');
 
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: `rays-${g.id}.ics` });
+  const a = Object.assign(document.createElement('a'), { href: url, download: `${TEAM.short.toLowerCase()}-${g.id}.ics` });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

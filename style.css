@@ -1,37 +1,37 @@
-/* ── Orlando Rays ─────────────────────────────────────────────────────────── */
+/* ── Pelliconi Tigers ─────────────────────────────────────────────────────────── */
 
 :root {
-  --bg:       #f4f6fa;
+  --bg:       #f7f4fa;
   --surface:  #ffffff;
-  --surface2: #eef2f8;
-  --border:   #dbe2ec;
-  --text:     #0f1b2d;
+  --surface2: #f1ecf6;
+  --border:   #e3dbec;
+  --text:     #15101c;
   --muted:    #5b6b82;
-  --navy:     #0b1a2e;
-  --accent:   #1d7fd6;   /* ray blue */
-  --accent-2: #f2b705;   /* sun gold */
+  --navy:     #0d0a12;
+  --accent:   #e8601c;   /* tiger orange */
+  --accent-2: #8b3fd9;   /* tiger purple */
   --win:      #15803d;
-  --loss:     #c2410c;
+  --loss:     #b91c1c;
   --tie:      #8a6d00;
-  --us-row:   rgba(29,127,214,.09);
+  --us-row:   rgba(232,96,28,.09);
   --radius:   12px;
   --shadow:   0 1px 2px rgba(15,27,45,.06), 0 2px 8px rgba(15,27,45,.04);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:       #08111f;
-    --surface:  #0f1b2d;
-    --surface2: #14233a;
-    --border:   #213450;
+    --bg:       #0a070e;
+    --surface:  #15101c;
+    --surface2: #1e1628;
+    --border:   #33264a;
     --text:     #e8eef7;
-    --muted:    #8fa1bb;
-    --accent:   #4fa8f0;
-    --accent-2: #f5c53a;
+    --muted:    #a898b8;
+    --accent:   #ff8a3d;
+    --accent-2: #b57bff;
     --win:      #4ade80;
-    --loss:     #fb923c;
+    --loss:     #f87171;
     --tie:      #facc15;
-    --us-row:   rgba(79,168,240,.12);
+    --us-row:   rgba(255,138,61,.12);
     --shadow:   none;
     color-scheme: dark;
   }
@@ -69,23 +69,23 @@ header {
 .brand-mark {
   width: 36px; height: 36px; border-radius: 50%;
   display: grid; place-items: center;
-  background: linear-gradient(135deg, #1d7fd6, #0b4f8f);
-  border: 2px solid #f2b705;
+  background: linear-gradient(135deg, #e8601c, #a83a08);
+  border: 2px solid #9b4dff;
   font-weight: 800; font-size: 1.05rem; color: #fff;
   flex-shrink: 0;
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-name { font-weight: 800; font-size: 1.05rem; letter-spacing: -.01em; }
-.brand-sub  { font-size: .72rem; color: #9fb4d1; }
+.brand-sub  { font-size: .72rem; color: #c9b3dc; }
 
 nav { display: flex; gap: .15rem; }
 nav a {
-  color: #c5d3e8; font-size: .85rem; font-weight: 600;
+  color: #dccfe8; font-size: .85rem; font-weight: 600;
   padding: .45rem .7rem; border-radius: 8px;
   display: flex; align-items: center; gap: .4rem;
 }
 nav a:hover { background: rgba(255,255,255,.08); text-decoration: none; color: #fff; }
-nav a.active { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 -2px 0 #f2b705; }
+nav a.active { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 -2px 0 #9b4dff; }
 
 @media (max-width: 680px) {
   .header-inner { flex-direction: column; align-items: stretch; gap: .4rem; padding-bottom: .4rem; }
@@ -119,8 +119,8 @@ footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 1.
   border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff;
 }
 .btn:hover { background: rgba(255,255,255,.16); text-decoration: none; }
-.btn-primary { background: var(--accent-2); border-color: var(--accent-2); color: #1a1400; }
-.btn-primary:hover { background: #ffcd2e; }
+.btn-primary { background: var(--accent-2); border-color: var(--accent-2); color: #ffffff; }
+.btn-primary:hover { background: #b57bff; }
 .btn-sm { padding: .35rem .6rem; font-size: .78rem; }
 .row .btn, .row .btn:hover { border-color: var(--border); background: var(--surface2); color: var(--text); }
 .btn-icon { width: 34px; height: 34px; justify-content: center; padding: 0; }
@@ -137,27 +137,27 @@ footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 1.
 
 /* ── Hero ── */
 .hero {
-  background: linear-gradient(135deg, #0b1a2e 0%, #0e2f55 60%, #1d5f9e 100%);
+  background: linear-gradient(135deg, #0d0a12 0%, #2a0f3d 60%, #b8420a 100%);
   color: #fff; border-radius: 16px; padding: 1.4rem 1.4rem 1.3rem;
   position: relative; overflow: hidden;
 }
-.hero::after { /* sun rays */
+.hero::after { /* stripes */
   content: ''; position: absolute; right: -80px; top: -80px; width: 260px; height: 260px; border-radius: 50%;
-  background: repeating-conic-gradient(rgba(242,183,5,.16) 0 8deg, transparent 8deg 22deg);
+  background: repeating-conic-gradient(rgba(155,77,255,.16) 0 8deg, transparent 8deg 22deg);
   pointer-events: none;
 }
-.hero-kicker { font-size: .72rem; font-weight: 800; letter-spacing: .12em; color: #f2b705; }
+.hero-kicker { font-size: .72rem; font-weight: 800; letter-spacing: .12em; color: #9b4dff; }
 .hero-date   { font-size: 1.3rem; font-weight: 800; margin: .2rem 0 .9rem; letter-spacing: -.01em; }
 .hero-games  { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .6rem; position: relative; z-index: 1; }
 .hero-game   { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: .75rem .9rem; }
-.hero-game-label { font-size: .72rem; font-weight: 700; color: #9fb4d1; text-transform: uppercase; letter-spacing: .06em; display: flex; gap: .4rem; align-items: center; }
+.hero-game-label { font-size: .72rem; font-weight: 700; color: #c9b3dc; text-transform: uppercase; letter-spacing: .06em; display: flex; gap: .4rem; align-items: center; }
 .hero-vs   { font-size: 1.15rem; font-weight: 700; margin: .15rem 0; }
-.hero-time { font-size: .88rem; color: #dbe6f5; }
-.hero-time i, .hero-meta i { color: #f2b705; margin-right: .3rem; }
-.hero-meta  { margin-top: .9rem; font-size: .88rem; color: #dbe6f5; }
-.hero-notes { margin-top: .35rem; font-size: .85rem; color: #9fb4d1; font-style: italic; }
-.hero .tag-home { background: #f2b705; border-color: #f2b705; color: #1a1400; }
-.hero .tag-away { color: #c5d3e8; border-color: rgba(255,255,255,.3); }
+.hero-time { font-size: .88rem; color: #efe6f7; }
+.hero-time i, .hero-meta i { color: #9b4dff; margin-right: .3rem; }
+.hero-meta  { margin-top: .9rem; font-size: .88rem; color: #efe6f7; }
+.hero-notes { margin-top: .35rem; font-size: .85rem; color: #c9b3dc; font-style: italic; }
+.hero .tag-home { background: #9b4dff; border-color: #9b4dff; color: #ffffff; }
+.hero .tag-away { color: #dccfe8; border-color: rgba(255,255,255,.3); }
 
 /* ── KPIs ── */
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .6rem; margin-top: 1rem; }
@@ -247,7 +247,7 @@ footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 1.
 .avatar {
   width: 52px; height: 52px; border-radius: 50%; margin: 0 auto .5rem;
   display: grid; place-items: center; font-weight: 800;
-  background: linear-gradient(135deg, var(--accent), #0b4f8f); color: #fff;
+  background: linear-gradient(135deg, var(--accent), #a83a08); color: #fff;
 }
 .player-name { font-weight: 700; }
 .player-pos  { display: flex; gap: .25rem; justify-content: center; flex-wrap: wrap; margin-top: .3rem; }
@@ -298,5 +298,10 @@ footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 1.
   border-left: 5px solid var(--accent-2);
 }
 .id-callout i { font-size: 1.6rem; color: var(--accent-2); }
-.id-callout span { display: block; color: #c5d3e8; font-size: .9rem; }
+.id-callout span { display: block; color: #dccfe8; font-size: .9rem; }
 @media (max-width: 520px) { .rules { grid-template-columns: 1fr; } }
+
+/* ── Tigers additions ── */
+.brand-mark { overflow: hidden; }
+.brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.roster-img { display: block; width: 100%; max-width: 900px; margin: 1.2rem auto 0; border-radius: var(--radius); box-shadow: var(--shadow); }

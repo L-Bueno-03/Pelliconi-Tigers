@@ -1,147 +1,212 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  Pelliconi Tigers — DATA
+//  PELLICONI TIGERS — DATA
 //  This is the only file you edit each week. Everything else is calculated.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const TEAM = {
   name: 'Pelliconi Tigers',
   short: 'Tigers',
+  leagueName: 'Los Tiger',   // what the league site (TeamSideline) calls us
   city: 'Orlando, FL',
-  season: '2026–27'
+  season: 'Fall 2026',
+  logo: 'assets/logo.png',
+  rosterImage: 'assets/roster.jpg'
 };
 
 const LEAGUE = {
   name: 'Liga Hispana de Orlando',
-  regularSeasonGames: 16,   // per team
-  playoffTeams: 6,
-  playoffMinGames: 8,        // rules 4 & 10: games needed to play in playoffs
-  playoffMinGamesPitcher: 6, // rule 4: pitchers need 6
-  inningsPerGame: 6,        // used for ERA (earned runs per 6 innings)
-  // All 9 teams (from the league's Nov 22 graphic)
+  division: 'City of Orlando Adult Fall Softball · Fri Modified League',
+  sourceUrl: 'https://teamsideline.com/sites/orlando/schedule/734165/Fri-Modified-League',
+  regularSeasonGames: 16,    // per team
+  playoffTeams: 6,           // 1st & 2nd get a bye to Dec 18; 3rd–6th play Dec 11
+  playoffMinGames: null,     // set a number (e.g. 8) to show playoff-eligibility bars on the roster
+  playoffMinGamesPitcher: null,
+  inningsPerGame: 7,         // used for ERA (earned runs per 7 innings)
+  forfeitScore: [7, 0],      // the league scores a forfeit as 7–0
+  playoffNote: 'Round 1 (Fri Dec 11): 4th vs 5th on Field #1 and 3rd vs 6th on Field #4, best of 3 at 6:45, 7:45 and 8:45 PM. ' +
+               'Round 2 (Fri Dec 18): the 4/5 winner plays 1st on Field #1 and the 3/6 winner plays 2nd on Field #4. ' +
+               '7th and 8th play a best-of-3 on Fri Jan 8, Field #4.',
+  // All 9 teams, as the league lists them (we're "Pelliconi Tigers" here = "Los Tiger" there)
   teams: [
-    'Pelliconi Tigers', 'Lego', 'Los Caribeños', 'Buffalo', 'Los Bravos',
-    'Team Acere', 'Empires', 'Los Mercenarios', 'RPD'
+    'Team Lego', 'Buffalo', 'Los Bravos', 'Pelliconi Tigers', 'Team Acere',
+    'Empires', 'Los Mercenarios', 'RPD', 'Los Caribeños'
   ]
 };
 
 // Fields. Fill in the address so "Directions" works.
 const FIELDS = {
-  beisbol: { name: 'Beisbol Field', address: '', mapsUrl: '' },
-  hoyo:    { name: 'El Hoyo', address: '', mapsUrl: '' }
+  f1: { name: 'Lee Rd. · Field #1', address: '', mapsUrl: '' },
+  f2: { name: 'Lee Rd. · Field #2', address: '', mapsUrl: '' },
+  f3: { name: 'Lee Rd. · Field #3', address: '', mapsUrl: '' },
+  f4: { name: 'Lee Rd. · Field #4', address: '', mapsUrl: '' }
 };
 
-// ─── SCHEDULE (Rays games) ───────────────────────────────────────────────────
-// One entry per GAME (a doubleheader day = 2 entries with num: 1 and num: 2).
-//   home:  true = we're home, false = away, null = not known yet
-//   time:  "7:00 PM" or "TBD"
-//   score: null until played, then { us: 8, them: 5 }
-//   line:  optional inning-by-inning runs, e.g. { us: [2,0,1,3,0,2], them: [0,1,0,0,4,0,0] }
+// ─── SCHEDULE (Tigers games) ─────────────────────────────────────────────────
+// One entry per GAME (a doubleheader night = 2 entries with num: 1 and num: 2).
+//   home:    true = we're home, false = away, null = not known yet
+//   time:    "7:00 PM" or "TBD"
+//   score:   null until played, then { us: 8, them: 5 }
+//   forfeit: true if the game was a forfeit (league scores it 7–0)
+//   line:    optional inning-by-inning runs, e.g. { us: [2,0,1,3,0,2,0], them: [0,1,0,0,4,0,0] }
+// From the league site. Weeks 3, 4, 8, 9 and 15 were rained out; week 6 and 12 were rentals; week 16 was Thanksgiving.
 const GAMES = [
-  { id: '2026-11-22-g1', date: '2026-11-22', num: 1, time: '9:00 AM', field: 'beisbol',
-    opponent: 'Cleveland', home: true,  score: { us: 3, them: 1 }, notes: 'Opening day doubleheader' },
-  { id: '2026-11-22-g2', date: '2026-11-22', num: 2, time: '10:30 AM', field: 'beisbol',
-    opponent: 'Cleveland', home: null,  score: { us: 12, them: 13 }, notes: 'Battled back. Rays outscored Cleveland 15–14 over the doubleheader.' },
-  { id: '2026-11-29-g1', date: '2026-11-29', num: 1, time: '9:00 AM', field: 'hoyo',
-    opponent: 'Dodgers', home: true, score: { us: 5, them: 0 },
-    line: { us: [1, 4, 0, 0, 0, 'X'], them: [0, 0, 0, 0, 0, 0] },
-    notes: 'Ramesh (Chait) threw a complete-game no-hitter.' },
-  { id: '2026-11-29-g2', date: '2026-11-29', num: 2, time: 'TBD', field: 'hoyo',
-    opponent: 'Dodgers', home: false, score: { us: 23, them: 7 },
-    line: { us: [0, 9, 9, 5], them: [0, 3, 4] },
-    notes: 'Mercy-rule win after 4 innings. Back-to-back 9-run innings in the 2nd and 3rd.' }
+  { id: '2026-08-14-g1', date: '2026-08-14', num: 1, time: '7:00 PM', field: 'f3', opponent: 'Team Acere',      home: false, score: { us: 1,  them: 0 } },
+  { id: '2026-08-14-g2', date: '2026-08-14', num: 2, time: '8:15 PM', field: 'f3', opponent: 'Team Acere',      home: true,  score: { us: 8,  them: 7 } },
+  { id: '2026-08-21-g1', date: '2026-08-21', num: 1, time: '7:00 PM', field: 'f2', opponent: 'Los Bravos',      home: false, score: { us: 2,  them: 1 } },
+  { id: '2026-08-21-g2', date: '2026-08-21', num: 2, time: '8:15 PM', field: 'f2', opponent: 'Los Bravos',      home: true,  score: { us: 6,  them: 8 } },
+  { id: '2026-09-11-g1', date: '2026-09-11', num: 1, time: '7:00 PM', field: 'f2', opponent: 'Buffalo',         home: true,  score: { us: 7,  them: 8 } },
+  { id: '2026-09-11-g2', date: '2026-09-11', num: 2, time: '8:15 PM', field: 'f2', opponent: 'Buffalo',         home: false, score: { us: 3,  them: 15 } },
+  { id: '2026-09-25-g1', date: '2026-09-25', num: 1, time: '7:00 PM', field: 'f2', opponent: 'Los Mercenarios', home: false, score: { us: 8,  them: 7 } },
+  { id: '2026-09-25-g2', date: '2026-09-25', num: 2, time: '8:15 PM', field: 'f2', opponent: 'Los Mercenarios', home: true,  score: { us: 13, them: 1 } },
+  { id: '2026-10-16-g1', date: '2026-10-16', num: 1, time: '7:00 PM', field: 'f1', opponent: 'Team Lego',       home: false, score: { us: 1,  them: 14 } },
+  { id: '2026-10-16-g2', date: '2026-10-16', num: 2, time: '8:15 PM', field: 'f1', opponent: 'Team Lego',       home: true,  score: { us: 0,  them: 14 } },
+  { id: '2026-10-23-g1', date: '2026-10-23', num: 1, time: '7:00 PM', field: 'f4', opponent: 'Los Caribeños',   home: true,  score: { us: 7,  them: 0 }, forfeit: true },
+  { id: '2026-10-23-g2', date: '2026-10-23', num: 2, time: '8:15 PM', field: 'f4', opponent: 'Los Caribeños',   home: false, score: { us: 7,  them: 0 }, forfeit: true },
+  { id: '2026-11-13-g1', date: '2026-11-13', num: 1, time: '7:00 PM', field: 'f3', opponent: 'Empires',         home: true,  score: { us: 7,  them: 0 }, forfeit: true,
+    notes: 'Empires forfeited and were removed from the league.' },
+  { id: '2026-11-13-g2', date: '2026-11-13', num: 2, time: '8:15 PM', field: 'f3', opponent: 'Empires',         home: false, score: { us: 7,  them: 0 }, forfeit: true },
+  { id: '2026-12-04-g1', date: '2026-12-04', num: 1, time: '7:00 PM', field: 'f4', opponent: 'RPD',             home: true,  score: null, notes: 'Last regular-season night.' },
+  { id: '2026-12-04-g2', date: '2026-12-04', num: 2, time: '8:15 PM', field: 'f4', opponent: 'RPD',             home: false, score: null },
 ];
 
-// ─── OTHER LEAGUE RESULTS (games the Rays weren't in) ────────────────────────
-// Only needed for the standings table. One line per game. Scores are optional:
-//   { date: '2026-11-22', winner: 'Team A', loser: 'Team B' }
-//   { date: '2026-11-22', winner: 'Team A', loser: 'Team B', winnerScore: 6, loserScore: 4 }
+// ─── OTHER LEAGUE RESULTS (games the Tigers weren't in) ──────────────────────
+// Only needed for the standings table. { date, away, awayScore, home, homeScore }.
+// Forfeits: add forfeit: true and use 7–0 (that's how the league counts runs).
+const F = 7; // forfeit runs
 const OTHER_RESULTS = [
-  // Nov 22: all doubleheaders (Altamira had the bye)
-  { date: '2026-11-22', winner: 'Los Brechones',  loser: 'Team Buffalo' },
-  { date: '2026-11-22', winner: 'Los Brechones',  loser: 'Team Buffalo' },
-  { date: '2026-11-22', winner: 'Los Vengadores', loser: 'Team Añejo' },
-  { date: '2026-11-22', winner: 'Los Vengadores', loser: 'Team Añejo' },
-  { date: '2026-11-22', winner: 'Team Panas',     loser: 'Dodgers' },
-  { date: '2026-11-22', winner: 'Team Panas',     loser: 'Dodgers' },
+  // Week 1 · Aug 14 (Team Lego bye)
+  { date: '2026-08-14', away: 'Los Mercenarios', awayScore: F,  home: 'Los Caribeños',   homeScore: 0,  forfeit: true },
+  { date: '2026-08-14', away: 'Buffalo',         awayScore: 8,  home: 'RPD',             homeScore: 0 },
+  { date: '2026-08-14', away: 'Los Bravos',      awayScore: 6,  home: 'Empires',         homeScore: 10 },
+  { date: '2026-08-14', away: 'Los Caribeños',   awayScore: 0,  home: 'Los Mercenarios', homeScore: F,  forfeit: true },
+  { date: '2026-08-14', away: 'RPD',             awayScore: 1,  home: 'Buffalo',         homeScore: 11 },
+  { date: '2026-08-14', away: 'Empires',         awayScore: 15, home: 'Los Bravos',      homeScore: 5 },
+  // Week 2 · Aug 21 (Team Acere bye)
+  { date: '2026-08-21', away: 'Buffalo',         awayScore: 7,  home: 'Los Mercenarios', homeScore: 2 },
+  { date: '2026-08-21', away: 'Los Caribeños',   awayScore: 0,  home: 'RPD',             homeScore: 8 },
+  { date: '2026-08-21', away: 'Team Lego',       awayScore: 10, home: 'Empires',         homeScore: 5 },
+  { date: '2026-08-21', away: 'Los Mercenarios', awayScore: 6,  home: 'Buffalo',         homeScore: 7 },
+  { date: '2026-08-21', away: 'RPD',             awayScore: 2,  home: 'Los Caribeños',   homeScore: 4 },
+  { date: '2026-08-21', away: 'Empires',         awayScore: 4,  home: 'Team Lego',       homeScore: 8 },
+  // Week 5 · Sep 11 (RPD bye)
+  { date: '2026-09-11', away: 'Empires',         awayScore: 10, home: 'Los Caribeños',   homeScore: 2 },
+  { date: '2026-09-11', away: 'Los Bravos',      awayScore: 6,  home: 'Team Lego',       homeScore: 7 },
+  { date: '2026-09-11', away: 'Los Mercenarios', awayScore: 10, home: 'Team Acere',      homeScore: 5 },
+  { date: '2026-09-11', away: 'Los Caribeños',   awayScore: 0,  home: 'Empires',         homeScore: 8 },
+  { date: '2026-09-11', away: 'Team Lego',       awayScore: 11, home: 'Los Bravos',      homeScore: 6 },
+  { date: '2026-09-11', away: 'Team Acere',      awayScore: 5,  home: 'Los Mercenarios', homeScore: 4 },
+  // Week 7 · Sep 25 (Empires bye)
+  { date: '2026-09-25', away: 'RPD',             awayScore: 0,  home: 'Team Acere',      homeScore: F,  forfeit: true },
+  { date: '2026-09-25', away: 'Team Lego',       awayScore: 3,  home: 'Buffalo',         homeScore: 5 },
+  { date: '2026-09-25', away: 'Los Caribeños',   awayScore: 0,  home: 'Los Bravos',      homeScore: 4 },
+  { date: '2026-09-25', away: 'Team Acere',      awayScore: F,  home: 'RPD',             homeScore: 0,  forfeit: true },
+  { date: '2026-09-25', away: 'Buffalo',         awayScore: 1,  home: 'Team Lego',       homeScore: 0 },
+  { date: '2026-09-25', away: 'Los Bravos',      awayScore: 11, home: 'Los Caribeños',   homeScore: 0 },
+  // Week 10 · Oct 16 (Los Bravos bye)
+  { date: '2026-10-16', away: 'Team Acere',      awayScore: 2,  home: 'Empires',         homeScore: 14 },
+  { date: '2026-10-16', away: 'Los Mercenarios', awayScore: 0,  home: 'RPD',             homeScore: 5 },
+  { date: '2026-10-16', away: 'Buffalo',         awayScore: F,  home: 'Los Caribeños',   homeScore: 0,  forfeit: true },
+  { date: '2026-10-16', away: 'Empires',         awayScore: 4,  home: 'Team Acere',      homeScore: 6 },
+  { date: '2026-10-16', away: 'RPD',             awayScore: 9,  home: 'Los Mercenarios', homeScore: 13 },
+  { date: '2026-10-16', away: 'Los Caribeños',   awayScore: 3,  home: 'Buffalo',         homeScore: 14 },
+  // Week 11 · Oct 23 (Buffalo bye)
+  { date: '2026-10-23', away: 'RPD',             awayScore: 0,  home: 'Empires',         homeScore: F,  forfeit: true },
+  { date: '2026-10-23', away: 'Los Bravos',      awayScore: 9,  home: 'Team Acere',      homeScore: 6 },
+  { date: '2026-10-23', away: 'Team Lego',       awayScore: 12, home: 'Los Mercenarios', homeScore: 4 },
+  { date: '2026-10-23', away: 'Empires',         awayScore: F,  home: 'RPD',             homeScore: 0,  forfeit: true },
+  { date: '2026-10-23', away: 'Team Acere',      awayScore: 3,  home: 'Los Bravos',      homeScore: 12 },
+  { date: '2026-10-23', away: 'Los Mercenarios', awayScore: 2,  home: 'Team Lego',       homeScore: 3 },
+  // Week 13 · Nov 6 (Tigers bye)
+  { date: '2026-11-06', away: 'Empires',         awayScore: 0,  home: 'Los Mercenarios', homeScore: F,  forfeit: true },
+  { date: '2026-11-06', away: 'RPD',             awayScore: 1,  home: 'Los Bravos',      homeScore: 4 },
+  { date: '2026-11-06', away: 'Team Acere',      awayScore: 3,  home: 'Buffalo',         homeScore: 2 },
+  { date: '2026-11-06', away: 'Los Caribeños',   awayScore: 7,  home: 'Team Lego',       homeScore: 16 },
+  { date: '2026-11-06', away: 'Los Mercenarios', awayScore: F,  home: 'Empires',         homeScore: 0,  forfeit: true },
+  { date: '2026-11-06', away: 'Los Bravos',      awayScore: 8,  home: 'RPD',             homeScore: 1 },
+  { date: '2026-11-06', away: 'Buffalo',         awayScore: 1,  home: 'Team Acere',      homeScore: 5 },
+  { date: '2026-11-06', away: 'Team Lego',       awayScore: 11, home: 'Los Caribeños',   homeScore: 6 },
+  // Week 14 · Nov 13 (Los Mercenarios bye)
+  { date: '2026-11-13', away: 'Los Bravos',      awayScore: 8,  home: 'Buffalo',         homeScore: 5 },
+  { date: '2026-11-13', away: 'Team Acere',      awayScore: F,  home: 'Los Caribeños',   homeScore: 0,  forfeit: true },
+  { date: '2026-11-13', away: 'Team Lego',       awayScore: 10, home: 'RPD',             homeScore: 2 },
+  { date: '2026-11-13', away: 'Buffalo',         awayScore: 9,  home: 'Los Bravos',      homeScore: 10 },
+  { date: '2026-11-13', away: 'Los Caribeños',   awayScore: 0,  home: 'Team Acere',      homeScore: F,  forfeit: true },
+  { date: '2026-11-13', away: 'RPD',             awayScore: 6,  home: 'Team Lego',       homeScore: 8 },
 ];
 
 // ─── LEAGUE RULES ────────────────────────────────────────────────────────────
-// From the "Reglas de la Liga" graphic (WhatsApp, Nov 3 2026). English is our translation.
-const RULES = [
-  { es: 'Todos los juegos serán a 6 entradas o 1 hora y 10 min.',
-    en: 'All games are 6 innings or 1 hour 10 minutes.' },
-  { es: 'Antes de comenzar el juego cada dirigente debe entregar su line-up debidamente llenado con el nombre y apellido y sus posiciones. Todo jugador suplente que no esté en el line card no podrá jugar ese partido.',
-    en: 'Before the game, each manager must hand in a lineup card filled out with first and last names and positions. Any sub not on the line card cannot play that game.' },
-  { es: 'Jugador que sea puesto a jugar y no esté en el line-up, después de un lanzamiento cantado será descalificado del juego ya que es un jugador ilegal.',
-    en: 'A player put in the game who is not on the lineup is an illegal player and is disqualified from the game once a pitch has been called.' },
-  { es: 'Todos los jugadores tienen que tener mínimo 8 juegos y los pitchers 6 juegos para poder jugar en los playoffs y serie final.',
-    en: 'Players need at least 8 games, and pitchers 6 games, to play in the playoffs and final series.' },
-  { es: 'Solo el mánager puede reclamar jugadas con el árbitro. Cualquier otro jugador que intervenga con el árbitro y el árbitro lo expulse del juego tiene una multa de $30 dólares.',
-    en: 'Only the manager may dispute calls with the umpire. Any other player who argues with the umpire and gets ejected is fined $30.' },
-  { es: 'Pisa y corre desde segunda y tercera.',
-    en: 'Tag-ups are allowed from second and third.' },
-  { es: 'Hay nocaut de 12 carreras en la 3.ª entrada y de 10 carreras desde la 4.ª entrada.',
-    en: 'Mercy rule: 12 runs after the 3rd inning, 10 runs from the 4th inning on.' },
-  { es: 'Solo corredor emergente por el pitcher y catcher.',
-    en: 'Courtesy runners only for the pitcher and catcher.' },
-  { es: 'Todos los juegos empiezan a las 9:00 AM y si a las 9:15 hay un equipo incompleto será un forfeit.',
-    en: 'All games start at 9:00 AM. A team that is still incomplete at 9:15 forfeits.' },
-  { es: 'Si NO calificas 8 juegos no puedes entrar a los playoffs o serie final.',
-    en: 'If you don’t reach 8 games, you can’t play in the playoffs or final series.' },
-  { es: 'Si tenemos un juego empatado en la 6ta entrada habrá corredor en 2da y el corredor será el último out de la entrada que pasó. Esta regla aplica solo en la serie regular.',
-    en: 'If a game is tied after the 6th inning, each extra inning starts with a runner on 2nd: the last out of the previous inning. Regular season only.' },
-  { es: 'Roster de 25 peloteros máximo.',
-    en: 'Rosters are capped at 25 players.' },
-  { es: 'Los pitchers son obligados a usar la careta.',
-    en: 'Pitchers must wear a face mask.' },
-  { es: 'Cada equipo pone una bola nueva y otra usada.',
-    en: 'Each team provides one new ball and one used ball.' },
-  { es: 'Todo equipo debe tener uniforme.',
-    en: 'Every team must wear uniforms.' },
-  { es: 'La liga no es responsable por algún daño dentro del complejo ni afuera del mismo.',
-    en: 'The league is not responsible for any damage inside or outside the complex.' },
-  { es: 'Si el pitcher es removido al banco ya no podrá volver a jugar en ninguna posición en ese juego.',
-    en: 'A pitcher who is taken out to the bench cannot return at any position that game.' },
-  { es: 'Cada equipo tiene la responsabilidad de limpiar el dugout cada vez que culminen los juegos. De encontrar basura habrá una multa de $20 dólares.',
-    en: 'Each team must clean its dugout after every game. If trash is found, the fine is $20.' },
-  { es: 'El short field debe jugar en la grama.',
-    en: 'The short fielder must play on the grass.' },
-  { es: 'No se permiten cleats de metal; solamente cleats de goma.',
-    en: 'No metal cleats. Rubber cleats only.' },
-  { es: 'Si hay una doble matanza el jugador debe salirse; de no hacerlo es puesto out.',
-    en: 'On a double-play attempt, the runner must get out of the way. If not, he is called out.' },
-];
+// Leave empty to hide the Rules tab. Each rule: { es: '...', en: '...' }
+const RULES = [];
 
 // ─── ROSTER ──────────────────────────────────────────────────────────────────
-// id: short, unique, no spaces (used in BOX below). number/positions optional.
+// From the roster graphic. id: short, unique, no spaces (used in BOX and SEASON_TOTALS below).
 // Add number: and positions: [...] to anyone as you get them.
 const ROSTER = [
-  { id: 'luis-bueno',         name: 'Luis Bueno', positions: ['2B'] },
-  { id: 'luis-martinez',      name: 'Luis Martínez', positions: ['C'] },
-  { id: 'george-castillo',    name: 'George Castillo' },
-  { id: 'albert-corniell',    name: 'Albert Corniell', positions: ['1B'] },
-  { id: 'randy-rodriguez',    name: 'Randy Rodríguez', positions: ['3B'] },
-  { id: 'omar-lugo',          name: 'Omar Lugo', positions: ['SS'] },
-  { id: 'manuel-contreras',   name: 'Manuel Contreras' },
-  { id: 'enderson-jean',      name: 'Enderson Jean' },
-  { id: 'alvaro-ascanio',     name: 'Alvaro Ascanio', positions: ['RF'] },
-  { id: 'jose-roa',           name: 'José Roa' },
-  { id: 'angel-vazquez',      name: 'Angel Vazquez' },
-  { id: 'mychal-lett',        name: 'Mychal Lett', positions: ['LF'] },
-  { id: 'chait-samuel',       name: 'Chait Samuel', positions: ['P'] },
-  { id: 'rey-alvarado',       name: 'Rey Alvarado', positions: ['EH'] },
-  { id: 'deano-thompson',     name: 'Deano Thompson' },
-  { id: 'jean-cruz',          name: 'Jean Cruz' },
-  { id: 'anthony-torres',     name: 'Anthony Torres' },
-  { id: 'juan-gomez',         name: 'Juan Gómez', positions: ['RCF'], nickname: 'Sonny' },
-  { id: 'derlyn-reyes',       name: 'Derlyn Reyes' },
-  { id: 'ray-peralta',        name: 'Ray Peralta', positions: ['LCF'] },
-  { id: 'manny-velazquez',    name: 'Manny Velázquez' },
-  { id: 'marvin-ramos',       name: 'Marvin Ramos' },
-  { id: 'jorge-suarez',       name: 'Jorge Suárez' },
-  { id: 'akeem-fleming',      name: 'Akeem Fleming' },
-  { id: 'negee-harris',       name: 'Negee Harris', positions: ['1B'] },
+  { id: 'luis-bueno',        name: 'Luis Bueno' },
+  { id: 'alvaro-ascanio',    name: 'Alvaro Ascanio' },
+  { id: 'george-castillo',   name: 'George Castillo' },
+  { id: 'reynel-rodriguez',  name: 'Reynel Rodríguez' },
+  { id: 'david-novelli',     name: 'David Novelli' },
+  { id: 'edward-surinach',   name: 'Edward Surinach' },
+  { id: 'manuel-contreras',  name: 'Manuel Contreras' },
+  { id: 'raphael-gil',       name: 'Raphael Gil',       nickname: 'Raphy' },
+  { id: 'albert-corniel',    name: 'Albert Corniel' },
+  { id: 'jose-roa',          name: 'José Roa' },
+  { id: 'mychal-lett',       name: 'Mychal Lett' },
+  { id: 'alex-estevez',      name: 'Alex Estévez' },
+  { id: 'diomar-daza',       name: 'Diomar Daza' },
+  { id: 'paul-netane',       name: 'Paul Netane' },
+  { id: 'kyle-mcmanus',      name: 'Kyle McManus' },
+  { id: 'angel-vasquez',     name: 'Angel Vásquez' },
+  { id: 'henry-matias',      name: 'Henry Matías' },
+  { id: 'randy-rodriguez',   name: 'Randy Rodríguez' },
+  { id: 'angel-corporan',    name: 'Angel Corporán' },
+  { id: 'joshua-marquez',    name: 'Joshua Márquez' },
+  { id: 'jose-barias',       name: 'José Barias' },
+  { id: 'dennis-fernandez',  name: 'Dennis Fernández' },
+  { id: 'richard-leon',      name: 'Richard León' },
+  { id: 'enderson-jean',     name: 'Enderson Jean' },
+  { id: 'joseph-gil',        name: 'Joseph Gil' },
 ];
+
+// ─── SEASON TOTALS (from the "Lee Rd." tab of Player Stats.xlsx, through Nov 13) ──
+// Use this when you only have season totals, not game-by-game box scores.
+// The site adds these to anything in BOX below. g = games played (includes the
+// 4 games credited to everyone for the Oct 23 and Nov 13 forfeits).
+// Keys must be ROSTER ids. A key that isn't on the roster shows its `name` instead:
+// these six are nicknames from the spreadsheet. When you know who they are, change the
+// key to the roster id (e.g. 'rulay' → 'jose-roa') and delete the name: line.
+const SEASON_TOTALS = {
+  through: '2026-11-13',
+  batting: {
+    'reynel-rodriguez': { g: 13, ab: 26, h: 15, '3b': 2, hr: 0, '2b': 1, bb: 1, rbi: 3, r: 5 },
+    'david-novelli':    { g: 10, ab: 17, h: 8,  '3b': 2, rbi: 2, r: 5 },
+    'edward-surinach':  { g: 10, ab: 17, h: 10, '2b': 2, '3b': 2, hr: 1, rbi: 4, r: 6 },
+    'manuel-contreras': { g: 10, ab: 15, h: 4,  '2b': 1, '3b': 1, rbi: 3, r: 3 },
+    'raphael-gil':      { g: 10, ab: 16, h: 7,  '2b': 2, rbi: 3, r: 5 },
+    'luis-bueno':       { g: 14, ab: 15, h: 6,  '2b': 2, bb: 7, rbi: 6, r: 5 },
+    'albert-corniel':   { g: 11, ab: 21, h: 10, '2b': 2, '3b': 2, hr: 1, rbi: 7, r: 4 },
+    'alvaro-ascanio':   { g: 14, ab: 20, h: 5,  bb: 1, rbi: 2, r: 2 },
+    'rulay':            { name: 'Rulay', g: 12, ab: 17, h: 6, '2b': 1, '3b': 1, rbi: 5, r: 5 },
+    'mychal-lett':      { g: 11, ab: 16, h: 6,  '2b': 3, '3b': 1, bb: 2, r: 2 },
+    'george-castillo':  { g: 12, ab: 19, h: 10, '2b': 5, rbi: 3, r: 3 },
+    'alex-estevez':     { g: 6,  ab: 4,  h: 1,  bb: 2, r: 2 },
+    'diomar-daza':      { g: 6,  ab: 5,  h: 1,  rbi: 2 },
+    'enderson-jean':    { g: 6,  ab: 4,  h: 3,  '3b': 1, rbi: 1 },
+    'rj':               { name: 'RJ', g: 4 },
+    'kyle-mcmanus':     { g: 6,  ab: 4,  h: 2 },
+    'limbito':          { name: 'Limbito', g: 13, ab: 5, h: 2, bb: 2, r: 2 },
+    'randy-rodriguez':  { g: 6,  ab: 6,  h: 4,  '2b': 1, r: 2 },
+    'henry-matias':     { g: 4 },
+    'choco':            { name: 'Choco', g: 4 },
+    'macho':            { name: 'Macho', g: 4 },
+    'joseph-gil':       { g: 4 },
+    'jj':               { name: 'JJ', g: 4 },
+    'dennis-fernandez': { g: 4 },
+    'paul-netane':      { g: 4 },
+  },
+  pitching: {}
+};
 
 // ─── BOX SCORES ──────────────────────────────────────────────────────────────
 // Keyed by game id. Batting order = order listed. Leave out any stat that's 0.
@@ -149,107 +214,15 @@ const ROSTER = [
 //   pitching: ip (e.g. "4.2" = 4⅔) h r er bb so hbp hr, dec: 'W' | 'L' | 'S'
 //             Pitching is different: leave out what you DON'T KNOW (shows as —).
 //             If it really was zero, write 0.
+// Starting Dec 4, add a block per game here instead of updating SEASON_TOTALS
+// (or keep updating SEASON_TOTALS only; just don't count the same game in both).
 const BOX = {
-  '2026-11-22-g1': {
-    // Scorebook notes: L4 = lineout to 2B, 4-3 = grounder 2B→1B, F6/F8/F9 = flyout SS/CF/RF,
-    // L4-3 DP = lineout doubled off 1st, FC1 = fielder's choice to the pitcher.
-    batting: {
-      'omar-lugo':       { pos: 'SS', ab: 3 },                          // L4, 4-3, F6
-      'mychal-lett':     { pos: 'LF', ab: 3, r: 1, h: 1, '3b': 1 },     // 3B, F8, F9
-      'randy-rodriguez': { pos: '3B', ab: 2, bb: 1, so: 1 },            // BB, Kᴸ, 6-3
-      'albert-corniell': { pos: '1B', ab: 2, h: 1, rbi: 1, so: 1 },     // 1B (RBI), K
-      'juan-gomez':      { pos: 'RCF', ab: 1, bb: 1 },                   // BB, 4-3
-      'rey-alvarado':    { pos: 'EH', ab: 2, r: 1, h: 1 },              // L4-3 DP, 1B
-      'luis-bueno':      { pos: '2B', ab: 2, h: 1 },                    // 4-3, 1B
-      'luis-martinez':   { pos: 'C', ab: 2, h: 2, rbi: 1 },            // 1B, 1B (RBI)
-      'ray-peralta':     { pos: 'LCF', ab: 1, bb: 1 },                   // FC1, BB
-      'alvaro-ascanio':  { pos: 'RF', ab: 2, h: 1, so: 1 },             // 1B, K
-      'chait-samuel':    { pos: 'P', ab: 2, h: 1, rbi: 1 },            // 1B (RBI), 4-3
-    },
-    pitching: {
-      // Complete game. H / BB / SO not tracked yet. ER = R (errors not tracked yet).
-      'chait-samuel':    { ip: '6.0', r: 1, er: 1, dec: 'W' },
-    }
-  },
-  '2026-11-22-g2': {
-    // Lineup order as given. Subs listed right after the player they replaced.
-    batting: {
-      'omar-lugo':       { ab: 1, r: 1, bb: 2, rbi: 1 },             // BB, 1-3, BB (RBI); also out on the bases as a pinch runner
-      'mychal-lett':     { ab: 4, r: 2, h: 3, '2b': 1, rbi: 2 },     // 1B, 2B, 4-3, 1B
-      'randy-rodriguez': { ab: 1, r: 2, h: 1, bb: 2, rbi: 2 },       // BB, BB, 1B
-      'albert-corniell': { ab: 2, bb: 2 },                           // FC4, BB, 4-3, BB  (sent as "Alvaro"; 4th spot = Albert?)
-      'juan-gomez':      { ab: 4, h: 2, rbi: 2, so: 1 },             // 5-3, 1B (RBI), K, 1B (RBI)
-      'marvin-ramos':    { ab: 2, h: 1, bb: 2, rbi: 1 },             // BB, BB, 1B (RBI), F9
-      'rey-alvarado':    { ab: 3, r: 1, h: 2, sf: 1, rbi: 1 },       // 1B, SF8 (RBI), 1B, F9
-      'luis-bueno':      { ab: 2, h: 1, bb: 1, so: 1 },              // BB, K, 1B
-      'luis-martinez':   { ab: 2, rbi: 1 },                          // 5-4-3 DP (RBI), 4-3
-      'chait-samuel':    { r: 1, bb: 1 },                            //   PH for Luis M: BB
-      'ray-peralta':     { ab: 2, bb: 1, so: 1 },                    // BB, 1-3, Kᴸ
-      'alvaro-ascanio':  { ab: 1, h: 1, bb: 1 },                     // BB, 1B
-      'deano-thompson':  { r: 1, bb: 1, rbi: 1 },                    //   sub for Alvaro: BB (RBI)
-    },
-    pitching: {
-      // ER = R (errors not tracked yet). H / BB / SO not tracked yet. L not assigned.
-      'mychal-lett':     { ip: '1.1', r: 7, er: 7 },
-      'luis-martinez':   { ip: '1.2', r: 2, er: 2 },
-      'chait-samuel':    { ip: '3.0', r: 4, er: 4 },
-    }
-  },
-  '2026-11-29-g2': {
-    // Away, mercy-rule win after 4. Lineup order as given. Subs listed right after the player they replaced.
-    // E# = reached on an error (counts as an AB, no hit).
-    batting: {
-      'marvin-ramos':    { pos: 'OF', ab: 2, r: 2, h: 1, bb: 1, rbi: 3 },   // E6 (2 RBI), BB, 1B (RBI)
-      'mychal-lett':     { pos: 'LF', ab: 2, r: 1, h: 1, rbi: 3 },          // F8, E10 (2 RBI), 1B (RBI)
-      'deano-thompson':  { pos: 'LF', ab: 1, so: 1 },                       //   sub for Mychal: K
-      'randy-rodriguez': { ab: 4, h: 1, rbi: 1 },                           // F7, 4-3, 1B (RBI), FC
-      'manny-velazquez': { ab: 1, r: 2, bb: 2, so: 1 },                     // BB, BB, Kᴸ
-      'negee-harris':    { ab: 3, r: 2, h: 1 },                             // E7, 1B, FC
-      'enderson-jean':   { ab: 1, r: 1, h: 1, '2b': 1 },                    // ground-rule 2B
-      'manuel-contreras':{ ab: 2, r: 1, h: 1, rbi: 1 },                     //   sub for Enderson: 1B (RBI), E3
-      'omar-lugo':       { ab: 3, r: 2, h: 1 },                             // F7, FC6, 1B
-      'luis-bueno':      { ab: 2, r: 2, h: 2, rbi: 3 },                     // 1B, 1B (3 RBI)
-      'jean-cruz':       { ab: 2, r: 3, h: 2, hr: 1, bb: 1, rbi: 4 },       // 1B (RBI), BB, inside-the-park HR (3 RBI)
-      'derlyn-reyes':    { ab: 3, r: 2, h: 3, rbi: 1 },                     // 1B, 1B, 1B (RBI)
-      'juan-gomez':      { ab: 1, r: 1 },                                   // FC4
-      'luis-martinez':   { ab: 2, r: 2, h: 2, rbi: 1 },                     //   sub for Juan: 1B, 1B (RBI)
-      'rey-alvarado':    { ab: 3, r: 2, h: 2, rbi: 2 },                     // 1B, E6, 1B (2 RBI)
-    },
-    pitching: {
-      // ER = R (errors not tracked yet). H / BB / SO not tracked. No decision assigned.
-      'angel-vazquez':   { ip: '1.2', r: 3, er: 3 },   // the 3 runs came in the 2nd
-      'manny-velazquez': { ip: '1.1', r: 4, er: 4 },   // the 4 runs came in the 3rd
-    }
-  },
-  '2026-11-29-g1': {
-    // Home. Lineup order as given. Subs listed right after the player they replaced.
-    batting: {
-      'marvin-ramos':    { r: 1, ab: 2, bb: 1 },                  // BB, F6, FC4
-      'mychal-lett':     { ab: 1, bb: 1 },                        // BB, F9
-      'randy-rodriguez': { ab: 2, h: 1 },                         // 1B, FC1
-      'manny-velazquez': { bb: 1, sf: 1, rbi: 1 },                // SF8 (RBI), BB
-      'manuel-contreras':{ ab: 2 },                               // 4-3, F6
-      'negee-harris':    {},                                      //   sub for Contreras: no plate appearance
-      'enderson-jean':   { ab: 2, r: 1, h: 1 },                   // 1B, FC5
-      'omar-lugo':       { ab: 2, r: 1, h: 1 },                   // 1B, F6
-      'luis-bueno':      { ab: 1, r: 1, bb: 1 },                  // BB, 5-3
-      'luis-martinez':   { r: 1, bb: 1, rbi: 1 },                 // BB (RBI)
-      'jean-cruz':       { ab: 1 },                               //   sub for Luis M: 6-3
-      'derlyn-reyes':    { ab: 2, h: 1, rbi: 1 },                 // 1B (RBI), 4-3
-      'juan-gomez':      { ab: 2, h: 2, rbi: 2 },                 // 1B, 1B (2 RBI)
-      'rey-alvarado':    { ab: 2 },                               // F5, F8
-    },
-    pitching: {
-      // Complete-game no-hitter. BB / SO not tracked.
-      'chait-samuel':    { ip: '6.0', h: 0, r: 0, er: 0, dec: 'W' },
-    }
-  },
-  // '2026-11-22-g1': {
+  // '2026-12-04-g1': {
   //   batting: {
-  //     luis: { ab: 4, r: 2, h: 3, '2b': 1, rbi: 2, bb: 1 },
+  //     'luis-bueno': { ab: 3, r: 1, h: 2, '2b': 1, rbi: 2, bb: 1 },
   //   },
   //   pitching: {
-  //     luis: { ip: '7.0', h: 6, r: 5, er: 3, bb: 2, so: 4, dec: 'W' },
+  //     'limbito': { ip: '7.0', h: 6, r: 5, er: 3, bb: 2, so: 4, dec: 'W' },
   //   }
   // },
 };

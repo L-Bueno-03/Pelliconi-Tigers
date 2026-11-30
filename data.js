@@ -14,15 +14,26 @@ const TEAM = {
 };
 
 const LEAGUE = {
-  name: 'Liga Hispana de Orlando',
+  name: 'Liga Latina de Orlando',
   division: 'City of Orlando Adult Fall Softball · Fri Modified League',
   sourceUrl: 'https://teamsideline.com/sites/orlando/schedule/734165/Fri-Modified-League',
   regularSeasonGames: 16,    // per team
   playoffTeams: 6,           // 1st & 2nd get a bye to Dec 18; 3rd–6th play Dec 11
   playoffMinGames: null,     // set a number (e.g. 8) to show playoff-eligibility bars on the roster
   playoffMinGamesPitcher: null,
-  inningsPerGame: 7,         // used for ERA (earned runs per 7 innings)
+  inningsPerGame: 6,         // rule 4: 6 innings or 70 minutes (also the ERA basis)
   forfeitScore: [7, 0],      // the league scores a forfeit as 7–0
+  // Rules page: quick-fact tiles and callout boxes
+  rulesFormat: [
+    { big: '70', es: 'minutos, el reloj no para', en: 'minutes, running clock' },
+    { big: '1-1', es: 'conteo inicial', en: 'starting count' },
+  ],
+  rulesCallouts: [
+    { icon: 'fa-ban', es: 'No se permite robar bases.', en: 'No stealing.',
+      esSub: 'Los corredores no pueden robar en esta liga.', enSub: "Runners can't steal bases in this league." },
+    { icon: 'fa-id-card', es: 'Nombre y apellido como está en el ID.', en: "Roster names must match each player's ID.",
+      esSub: 'El roster cierra la tercera semana.', enSub: 'Rosters close in week 3.' },
+  ],
   playoffNote: 'Round 1 (Fri Dec 11): 4th vs 5th on Field #1 and 3rd vs 6th on Field #4, best of 3 at 6:45, 7:45 and 8:45 PM. ' +
                'Round 2 (Fri Dec 18): the 4/5 winner plays 1st on Field #1 and the 3/6 winner plays 2nd on Field #4. ' +
                '7th and 8th play a best-of-3 on Fri Jan 8, Field #4.',
@@ -135,8 +146,88 @@ const OTHER_RESULTS = [
 ];
 
 // ─── LEAGUE RULES ────────────────────────────────────────────────────────────
-// Leave empty to hide the Rules tab. Each rule: { es: '...', en: '...' }
-const RULES = [];
+// From the "Reglas Liga Latina" list. n = the league's own number (the list has no rule 5).
+// English is our translation. An empty list hides the Rules tab.
+const RULES = [
+  { n: 1,
+    es: 'El lanzamiento será puesto. El picheo ilegal será contado bola; si hay contacto con la bola o swing no será válido.',
+    en: 'Pitches must be set (placed). An illegal pitch is called a ball. If the batter makes contact or swings, it is not valid.' },
+  { n: 2,
+    es: 'El conteo comenzará en 1 bola y 1 strike. Foul limit: con 2 strikes puede dar 1 foul; el próximo foul es out.',
+    en: 'Every at-bat starts with a 1-1 count. Foul limit: with 2 strikes you get 1 foul; the next foul is an out.' },
+  { n: 3,
+    es: 'El coach o manager podrá visitar al lanzador 2 veces en el mismo inning o 4 veces en el juego. Cuando cumpla las visitas tiene que sacar al lanzador. Nadie del cuadro que no sea el catcher puede entrar a hablar con el lanzador; de suceder contará como una visita.',
+    en: 'The coach or manager may visit the pitcher 2 times in an inning or 4 times in a game. After the last allowed visit, the pitcher must come out. No infielder other than the catcher may go talk to the pitcher; if one does, it counts as a visit.' },
+  { n: 4,
+    es: 'Se jugará 6 innings o 70 minutos de juego. El reloj NO PARA, salvo por una emergencia o la expulsión de un jugador. No se comienza inning faltando 5 minutos. Equipo que no esté ready después de 15 minutos de la hora de juego será forfeit (sin distinción). No se comenzará juego con 8 o menos jugadores. El equipo que pierda por forfeit tiene que pagar el juego completo por los 2 equipos.',
+    en: 'Games are 6 innings or 70 minutes. The clock does NOT stop, except for an emergency or a player ejection. No new inning starts with under 5 minutes left. A team not ready 15 minutes after game time forfeits, no exceptions. No game starts with 8 or fewer players. A team that forfeits pays the full game fee for both teams.' },
+  { n: 6,
+    es: 'El reloj comenzará a la hora que dice el itinerario. El line-up y los $30 (cash) tienen que ser entregados al árbitro 5 minutos antes de la hora de juego.',
+    en: 'The clock starts at the scheduled time. The lineup and $30 (cash) go to the umpire 5 minutes before game time.' },
+  { n: 7,
+    es: 'Extra inning: muerte súbita, el último out en segunda base.',
+    en: 'Extra innings are sudden death, with the last out of the previous inning starting on second base.' },
+  { n: 8,
+    es: 'El roster tiene que tener nombre y apellido como está en el ID. Se cierra el roster la tercera semana. Cada equipo tiene que tener las mismas camisas en la tercera semana. Pantalón largo todos los jugadores o corto todos los jugadores desde el comienzo de temporada; jugador que esté al revés del equipo tiene que pagar $20 para poder jugar. Jugador que no tenga la camisa del equipo en la tercera semana tiene que pagar $20; si no paga no juega.',
+    en: 'Roster names must be first and last name exactly as on the player\'s ID. Rosters close in week 3. Every team must have matching shirts by week 3. From the start of the season, either all players wear long pants or all wear shorts; a player who doesn\'t match pays $20 to play. A player without the team shirt from week 3 on pays $20, or doesn\'t play.' },
+  { n: 9,
+    es: 'Pisa y corre el corredor de alante. Si la bola cae en terreno muerto, los demás corredores adelantan 1 base.',
+    en: 'Only the lead runner may tag up. If the ball goes into dead territory, the other runners advance 1 base.' },
+  { n: 10,
+    es: 'Careta mandatoria. Lanzador que no quiera usarla no puede lanzar.',
+    en: 'Face masks are mandatory. A pitcher who won\'t wear one can\'t pitch.' },
+  { n: 11,
+    es: 'El manager es el único que puede discutir. Jugador que esté discutiendo o peleando será expulsado del juego y tendrá que pagar $25 para volver a jugar. Hasta que no pague no vuelve a jugar en la liga. Una segunda expulsión queda fuera de la liga.',
+    en: 'Only the manager may argue calls. A player who argues or fights is ejected and must pay $25 to play again; until he pays, he can\'t play in the league. A second ejection means he is out of the league.' },
+  { n: 12,
+    es: 'Knockout: 12 carreras en el 3er inning, 10 carreras en el 4to inning y 8 carreras de ventaja en el 5to inning; el home team tiene que cerrar si está perdiendo. Después de la cuarta entrada completada, el knockout acaba el partido donde suceda.',
+    en: 'Mercy rule: 12 runs after 3 innings, 10 after 4, 8 after 5. The home team still bats if it\'s losing. Once 4 innings are complete, the game ends the moment the mercy margin is reached.' },
+  { n: 13,
+    es: 'En el line-up pueden batear hasta 12 jugadores. DH y EH pueden entrar a fildear. No hay re-entry. El line-up tiene que ser hecho con inicial y apellido. Tienen que poner los substitutos en la reserva.',
+    en: 'Up to 12 players may bat in the lineup. The DH and EH may go in to play the field. No re-entry. Lineups use first initial and last name, with subs listed in the reserve section.' },
+  { n: 14,
+    es: 'Para protestar un juego tiene que pagar $100. Si gana la protesta se le devuelve el dinero.',
+    en: 'Protesting a game costs $100, refunded if the protest is upheld.' },
+  { n: 15,
+    es: 'Jugador que no esté bien puesto en el line-up se contará como jugador ilegal y queda expulsado del juego. NO se confisca ni se expulsa por letra mal puesta. Sí se confisca el juego por jugador que no esté en el roster del equipo.',
+    en: 'A player not properly listed on the lineup is an illegal player and is ejected from the game. A misspelled letter is NOT grounds for a forfeit or ejection. Using a player who isn\'t on the team roster forfeits the game.' },
+  { n: 16,
+    es: 'Serán 2 partidos; cada equipo será home team en uno de los partidos.',
+    en: 'Each night is 2 games, and each team is the home team in one of them.' },
+  { n: 17,
+    es: '2 corredores de cortesía por inning en cualquier momento.',
+    en: '2 courtesy runners per inning, at any time.' },
+  { n: 18,
+    es: 'Tiro del catcher a la base para sorprender: solo el fildeador toca la base y el corredor no tiene que retocar; avanza a su riesgo.',
+    en: 'On a catcher\'s pickoff throw, the fielder only has to touch the base. The runner doesn\'t have to retouch; he advances at his own risk.' },
+  { n: 19,
+    es: 'Expulsión grave de un jugador: el jugador queda fuera de la liga. NOS RESERVAMOS EL DERECHO DE ADMISIÓN.',
+    en: 'A player ejected for a serious offense is out of the league. WE RESERVE THE RIGHT OF ADMISSION.' },
+  { n: 20,
+    es: 'No ganchos de metal. Jugador descubierto que bateó y llegó a base será marcado out y se devolverá todo lo sucedido en esa jugada.',
+    en: 'No metal cleats. A player caught wearing them after reaching base is called out, and everything on that play is undone.' },
+  { n: 21,
+    es: 'Si el segundo viernes usted no ha pagado la totalidad del FEE (inscripción), no podrá jugar ese segundo viernes. No hay devolución de dinero entregado.',
+    en: 'If the full registration fee isn\'t paid by the second Friday, the team can\'t play that Friday. No refunds.' },
+  { n: 22,
+    es: 'Por alguna razón el organizador y su directiva tienen derecho de modificar cualquier regla durante la liga que sea para beneficio de todos los equipos.',
+    en: 'The organizer and board may change any rule during the season for the benefit of all teams.' },
+  { n: 23,
+    es: 'Si no hay alguna regla escrita y es necesario resolver o tomar una decisión, se podrá recurrir a alguna regla federativa que ayude a resolver el problema.',
+    en: 'If no written rule covers a situation, a federation rule may be used to decide it.' },
+  { n: 24,
+    es: 'No bebida alcohólica en las facilidades del parque. Persona que sea descubierta tendrá que pagar una multa de $100; de no pagarla no podrá participar en nuestra liga.',
+    en: 'No alcohol at the park. Anyone caught pays a $100 fine, or can\'t take part in the league.' },
+  { n: 25,
+    es: 'Antes de terminar los partidos usted como manager es responsable de dejar el dugout limpio. Se verificarán los dugouts y si se encuentra sucio se le multará por $100 con evidencia.',
+    en: 'Managers must leave the dugout clean before leaving. Dugouts are checked, and a dirty one is fined $100, with evidence.' },
+  { n: 26,
+    es: 'No se permitirá la falta de respeto, malas palabras o relajos con el equipo contrario. Serán expulsados los jugadores involucrados.',
+    en: 'No disrespect, foul language or taunting the other team. Players involved are ejected.' },
+  { n: '+',
+    es: 'No se permite robar bases.',
+    en: 'No stealing.' },
+];
 
 // ─── ROSTER ──────────────────────────────────────────────────────────────────
 // From the roster graphic. id: short, unique, no spaces (used in BOX and SEASON_TOTALS below).

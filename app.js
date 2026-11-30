@@ -639,21 +639,23 @@ function renderRules() {
       <div><b>${LEAGUE.regularSeasonGames}</b><span>${t('juegos de temporada', 'regular-season games')}</span></div>
       <div><b>${LEAGUE.playoffTeams}</b><span>${t(`de ${LEAGUE.teams.length} equipos a playoffs`, `of ${LEAGUE.teams.length} teams make playoffs`)}</span></div>
       <div><b>${LEAGUE.inningsPerGame}</b><span>${t('entradas o 1 h 10 min', 'innings or 1 hr 10 min')}</span></div>
-      <div><b>${LEAGUE.playoffMinGames}</b><span>${t(`juegos para playoffs (pitchers ${LEAGUE.playoffMinGamesPitcher})`, `games to be playoff eligible (pitchers ${LEAGUE.playoffMinGamesPitcher})`)}</span></div>
+      ${LEAGUE.playoffMinGames ? `<div><b>${LEAGUE.playoffMinGames}</b><span>${t(`juegos para playoffs (pitchers ${LEAGUE.playoffMinGamesPitcher})`, `games to be playoff eligible (pitchers ${LEAGUE.playoffMinGamesPitcher})`)}</span></div>` : ''}
+      ${(LEAGUE.rulesFormat || []).map(x => `<div><b>${esc(x.big)}</b><span>${esc(es ? x.es : x.en)}</span></div>`).join('')}
     </div>
 
     <ol class="rules">
-      ${RULES.map((r, i) => `<li><span class="rule-n">${i + 1}</span><span class="rule-t">${esc(es ? r.es : r.en)}</span></li>`).join('')}
+      ${RULES.map((r, i) => `<li><span class="rule-n">${esc(r.n ?? i + 1)}</span><span class="rule-t">${esc(es ? r.es : r.en)}</span></li>`).join('')}
     </ol>
 
+    ${(LEAGUE.rulesCallouts || [{ icon: 'fa-id-card', es: 'Cada jugador debe traer su ID.', en: 'Every player must bring their ID.', esSub: 'Sin ID no podrá jugar.', enSub: 'No ID, no play.' }]).map(c => `
     <div class="id-callout">
-      <i class="fas fa-id-card"></i>
-      <div><b>${t('Cada jugador debe traer su ID.', 'Every player must bring their ID.')}</b>
-      <span>${t('Sin ID no podrá jugar.', 'No ID, no play.')}</span></div>
-    </div>
+      <i class="fas ${esc(c.icon)}"></i>
+      <div><b>${esc(es ? c.es : c.en)}</b>
+      <span>${esc(es ? c.esSub : c.enSub)}</span></div>
+    </div>`).join('')}
     <p class="muted small">${t(
-      `Transcrito del gráfico oficial de ${LEAGUE.name}.`,
-      `Translated from the official ${LEAGUE.name} rules graphic. If anything differs, the Spanish version rules.`)}</p>`;
+      `Reglas oficiales de ${LEAGUE.name}.`,
+      `Translated from the official ${LEAGUE.name} rules. If anything differs, the Spanish version rules.`)}</p>`;
 }
 
 document.addEventListener('click', e => {

@@ -1,17 +1,17 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  ORLANDO RAYS — DATA
+//  Pelliconi Tigers — DATA
 //  This is the only file you edit each week. Everything else is calculated.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const TEAM = {
-  name: 'Orlando Rays',
-  short: 'Rays',
+  name: 'Pelliconi Tigers',
+  short: 'Tigers',
   city: 'Orlando, FL',
   season: '2026–27'
 };
 
 const LEAGUE = {
-  name: 'Liga Amistosa de Orlando',
+  name: 'Liga Hispana de Orlando',
   regularSeasonGames: 16,   // per team
   playoffTeams: 6,
   playoffMinGames: 8,        // rules 4 & 10: games needed to play in playoffs
@@ -19,8 +19,8 @@ const LEAGUE = {
   inningsPerGame: 6,        // used for ERA (earned runs per 6 innings)
   // All 9 teams (from the league's Nov 22 graphic)
   teams: [
-    'Orlando Rays', 'Cleveland', 'Los Brechones', 'Team Buffalo', 'Los Vengadores',
-    'Team Añejo', 'Team Panas', 'Dodgers', 'Altamira'
+    'Pelliconi Tigers', 'Lego', 'Los Caribeños', 'Buffalo', 'Los Bravos',
+    'Team Acere', 'Empires', 'Los Mercenarios', 'RPD'
   ]
 };
 
@@ -33,7 +33,7 @@ const FIELDS = {
 // ─── SCHEDULE (Rays games) ───────────────────────────────────────────────────
 // One entry per GAME (a doubleheader day = 2 entries with num: 1 and num: 2).
 //   home:  true = we're home, false = away, null = not known yet
-//   time:  "9:00 AM" or "TBD"
+//   time:  "7:00 PM" or "TBD"
 //   score: null until played, then { us: 8, them: 5 }
 //   line:  optional inning-by-inning runs, e.g. { us: [2,0,1,3,0,2], them: [0,1,0,0,4,0,0] }
 const GAMES = [

@@ -1,6 +1,6 @@
-# Orlando Rays ⚾
+# Pelliconi Tigers ⚾
 
-Team site for the Orlando Rays in **Liga Amistosa**: schedule and results, standings, box scores, season stats and player pages.
+Team site for the Pelliconi Tigers in **Liga Hispana**: schedule and results, standings, box scores, season stats and player pages.
 
 Plain HTML/JS with no build step. Open `index.html` through any static server, or push to `main` and GitHub Pages deploys it.
 
